@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>
+        <%= title %>
+    </title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <%- include('../components/header') %>
+            <main>
+                <div class="card">
+                    <h2 class="mb-3">
+                        <%= title %>
+                    </h2>
+
+                    <div class="mb-2">
+                        <strong>Total Unpaid Fines:</strong>
+                        <%= (totalUnpaid || 0).toLocaleString() %>원
+                    </div>
+
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Book ID</th>
+                                <th>Book Title</th>
+                                <th>Author</th>
+                                <th>Borrow Date</th>
+                                <th>Return Date</th>
+                                <th>Actions</th>
+                                <th>Review</th>
+                                <th>Fine</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% borrowings.forEach(borrowing=> { %>
+                                <tr>
+                                    <td>#<%= borrowing.book_instance_id %>
+                                    </td>
+                                    <td>
+                                        <%= borrowing.book_title %>
+                                    </td>
+                                    <td>
+                                        <%= borrowing.book_author %>
+                                    </td>
+                                    <td>
+                                        <%= borrowing.borrow_date %>
+                                    </td>
+                                    <td>
+                                        <%= borrowing.return_date || '-' %>
+                                    </td>
+                                    <td>
+                                        <% if (!borrowing.return_date) { %>
+                                            <form action="/borrowings/<%= borrowing.id %>/return" method="POST">
+                                                <button type="submit" class="btn btn-primary">Return</button>
+                                            </form>
+                                            <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (borrowing.user_rating) { %>
+                                            <% const fullStars='★' .repeat(borrowing.user_rating); const emptyStars='☆'
+                                                .repeat(5 - borrowing.user_rating); %>
+                                                <span class="stars">
+                                                    <%= fullStars + emptyStars %>
+                                                </span>
+                                                <% } else { %>
+                                                    <form action="/reviews/add" method="POST">
+                                                        <input type="hidden" name="bookInstanceId"
+                                                            value="<%= borrowing.book_instance_id %>">
+                                                        <select name="rating" required>
+                                                            <option value="">Select a rating</option>
+                                                            <option value="1">1</option>
+                                                            <option value="2">2</option>
+                                                            <option value="3">3</option>
+                                                            <option value="4">4</option>
+                                                            <option value="5">5</option>
+                                                        </select>
+                                                        <button type="submit" class="btn btn-primary">Submit
+                                                            Review</button>
+                                                    </form>
+                                                    <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (borrowing.fine_amount && borrowing.fine_amount> 0) { %>
+                                            <%= Math.floor(borrowing.fine_amount).toLocaleString() %>원
+                                                <% } else { %>
+                                                    -
+                                                    <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (borrowing.fine_amount && borrowing.fine_amount> 0 && borrowing.is_paid
+                                            === false) { %>
+                                            <form action="/fines/<%= borrowing.fine_id %>/pay" method="POST">
+                                                <button type="submit" class="btn btn-primary">Pay</button>
+                                            </form>
+                                            <% } else if (borrowing.fine_amount && borrowing.fine_amount> 0 &&
+                                                borrowing.is_paid === true) { %>
+                                                완료
+                                                <% } else { %>
+                                                    -
+                                                    <% } %>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+    </div>
+</body>
+
+</html>
